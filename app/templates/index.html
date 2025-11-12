@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Tolerancias</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .section-card { border-left: 4px solid; transition: transform 0.2s; }
+        .section-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important; }
+        .diameter-section { border-left-color: #0d6efd; }
+        .shaft-section { border-left-color: #dc3545; }
+        .hole-section { border-left-color: #198754; }
+        .value-display { background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: .375rem; padding: .5rem .75rem; font-weight: 500; color: #212529; }
+        .unit-label { color: #6c757d; font-size: .875rem; margin-left: .5rem; }
+        .result-card { background: linear-gradient(135deg,#fff5f5 0%,#ffe0e0 100%); border: 2px solid #dc3545; }
+        .fit-card { background: linear-gradient(135deg,#fffbf0 0%,#ffe8cc 100%); border: 2px solid #ffc107; }
+        .result-value { font-size: 1.1rem; font-weight: 600; color: #212529; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">⚙️ Calculadora de Tolerancias Dimensionales</h2>
+        <p class="text-muted">Sistema de cálculo de tolerancias para ejes y agujeros</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <form method="POST">
+                <!-- Diámetro -->
+                <div class="card shadow-sm section-card diameter-section mb-4">
+                    <div class="card-header bg-primary text-white"><h5 class="mb-0 fw-bold">📏 Diámetro</h5></div>
+                    <div class="card-body">
+                        <div class="input-group">
+                            <input type="number" step="any" name="diametro_nominal" class="form-control"
+                                   value="{{ diametro_nominal }}" required>
+                            <span class="input-group-text">mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eje -->
+                <div class="card shadow-sm section-card shaft-section mb-4">
+                    <div class="card-header bg-danger text-white"><h5 class="mb-0 fw-bold">🔧 Tolerancia del eje</h5></div>
+                    <div class="card-body">
+                        <select name="tolerancia_eje" class="form-select">
+                            {% for opcion in opciones_ejes %}
+                            <option value="{{ opcion }}" {{ 'selected' if tolerancia_eje == opcion else '' }}>{{ opcion }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Agujero -->
+                <div class="card shadow-sm section-card hole-section mb-4">
+                    <div class="card-header bg-success text-white"><h5 class="mb-0 fw-bold">🕳️ Tolerancia del agujero</h5></div>
+                    <div class="card-body">
+                        <select name="tolerancia_agujero" class="form-select">
+                            {% for opcion in opciones_agujeros %}
+                            <option value="{{ opcion }}" {{ 'selected' if tolerancia_agujero == opcion else '' }}>{{ opcion }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">Calcular Tolerancias</button>
+            </form>
+        </div>
+
+        <div class="col-lg-6">
+            <h4 class="mb-4 fw-bold text-secondary">📊 Resultados</h4>
+
+            {% if tipo_ajuste %}
+            <div class="card result-card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5>Eje ({{ diametro_nominal }} mm, {{ tolerancia_eje }})</h5>
+                    Medida limite superior: {{ desviacion_superior_eje }} mm<br>
+                    Medida limite inferior: {{ desviacion_inferior_eje }} mm<br>
+                    Diametro maximo del eje: {{ limite_superior_eje_mm }} mm<br>
+                    Diametro minimo del eje: {{ limite_inferior_eje_mm }} mm<br>
+                    Tolerancia: {{ tolerancia_it_eje }} mm<br>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5>Agujero ({{ diametro_nominal }} mm, {{ tolerancia_agujero }})</h5>
+                    Medida limite superior: {{ desviacion_superior_agujero }} mm<br>
+                    Medida limite inferior: {{ desviacion_inferior_agujero }} mm<br>
+                    Diametro maximo del agujero: {{ limite_superior_agujero_mm }} mm<br>
+                    Diametro minimo del agujero: {{ limite_inferior_agujero_mm }} mm<br>
+                    Tolerancia: {{ tolerancia_it_agujero }} mm<br>
+                </div>
+            </div>
+
+            <div class="card fit-card shadow-sm">
+                <div class="card-body">
+                    <h5>Tipo de ajuste: {{ tipo_ajuste }}</h5>
+                    Juego/apriete máximo: {{ juego_apriete_max }} mm<br>
+                    Juego/apriete mínimo: {{ juego_apriete_min }} mm
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
